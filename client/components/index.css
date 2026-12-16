@@ -1,0 +1,76 @@
+@import url("https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.form-title {
+  font-family: "Titillium Web", sans-serif;
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 40px;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.input {
+  font-family: "Source Sans 3", sans-serif;
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #cccccc;
+  padding: 12px 24px;
+}
+
+textarea.input {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.default-button {
+  font-family: "Source Sans 3", sans-serif;
+  font-size: 16px;
+  padding: 10px 12px;
+  background-color: #61bb61;
+  color: #ffffff;
+  border: 1px solid #61bb61;
+  border-radius: 10px;
+  align-self: flex-end;
+  cursor: pointer;
+}
+
+.default-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form-errors {
+  font-family: "Source Sans 3", sans-serif;
+  color: #d32f2f;
+  font-size: 14px;
+  width: 100%;
+  margin: 4px 0 10px;
+}
+
+.form-success {
+  font-family: "Source Sans 3", sans-serif;
+  color: #2e7d32;
+  font-size: 16px;
+  text-align: center;
+  padding: 10px;
+}
