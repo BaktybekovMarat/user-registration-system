@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
-import RegistrationForm from "./RegistrationForm.jsx";
-import EmailVerification from "./EmailVerification.jsx";
+import RegistrationForm from "./components/RegistrationForm.jsx";
+import EmailVerification from "./components/EmailVerification.jsx";
 import "./index.css";
 
 const currentPath = window.location.pathname;

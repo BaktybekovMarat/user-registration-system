@@ -1,5 +1,4 @@
 import { body } from "express-validator";
-import { rateLimit } from "express-rate-limit";
 
 export const registrationValidation = [
   body("email")
