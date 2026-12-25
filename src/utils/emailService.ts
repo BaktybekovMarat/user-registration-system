@@ -25,9 +25,5 @@ export async function sendVerificationEmail(email: string, token: string) {
       <p>This link expires in 24 hours.</p>
     `,
   });
-
   console.log("Preview:", nodemailer.getTestMessageUrl(info));
 }
-sendVerificationEmail("test@example.com", "test-token-123").catch(
-  console.error,
-);
