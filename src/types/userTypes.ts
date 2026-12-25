@@ -1,3 +1,6 @@
+import { Types } from "mongoose";
+import { IUser } from "../models/User";
+
 export interface userTypes {
   email: string;
   password: string;
@@ -18,3 +21,6 @@ export class HttpError extends Error {
     this.name = "HttpError";
   }
 }
+export type PopulatedUser = IUser & {
+  _id: Types.ObjectId;
+};

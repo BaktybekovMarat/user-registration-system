@@ -1,5 +1,7 @@
 import crypto from "crypto";
-
+import "dotenv/config";
+import { env } from "../config/config";
+import jwt from "jsonwebtoken";
 export function generateVerificationToken() {
   const createToken = crypto.randomBytes(32).toString("hex");
 
@@ -15,4 +17,33 @@ export function generateVerificationToken() {
     hashedToken,
     expiresDate,
   };
+}
+export function generateAccessToken(userId: string, roles: ("user" | "admin")[]) {
+  const payload = {
+    sub: userId,
+    type: "access",
+    roles,
+    jti: crypto.randomUUID(),
+  };
+
+  const token = jwt.sign(payload, env.jwtSecret, {
+    expiresIn: "15m",
+  });
+
+  return token;
+}
+
+export function generateRefreshToken(userId: string, roles: ("user" | "admin")[]) {
+  const payload = {
+    sub: userId,
+    type: "refresh",
+    roles,
+    jti: crypto.randomUUID(),
+  };
+
+  const token = jwt.sign(payload, env.jwtSecret, {
+    expiresIn: "7d",
+  });
+
+  return token;
 }

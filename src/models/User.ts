@@ -1,4 +1,4 @@
-import { Schema, model } from "mongoose";
+import { Schema, model, type InferSchemaType } from "mongoose";
 import validator from "validator";
 import bcrypt from "bcrypt";
 
@@ -82,3 +82,5 @@ userSchema.pre("save", async function (): Promise<void> {
 });
 
 export const UserModel = model("User", userSchema);
+
+export type IUser = InferSchemaType<typeof userSchema>;

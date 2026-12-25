@@ -1,12 +1,20 @@
 import { UserModel } from "../models/User";
+import RefreshTokenModel from "../models/RefreshToken";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
-import { userTypes, UpdateProfileData } from "../types/userTypes";
+import { userTypes, UpdateProfileData, PopulatedUser } from "../types/userTypes";
 import crypto from "node:crypto";
 import { sendVerificationEmail } from "../utils/emailService";
-import { generateVerificationToken } from "../utils/tokenUtils";
+import {
+  generateVerificationToken,
+  generateAccessToken,
+  generateRefreshToken,
+} from "../utils/tokenUtils";
 import { env } from "../config/config";
+import type { IUser } from "../models/User";
+import type { IRefreshToken } from "../types/refreshTokenTypes";
+
 
 export async function register(userData: userTypes) {
   const { email, password, username, profile } = userData;
@@ -130,8 +138,10 @@ export async function resendVerification(email: string) {
   };
 }
 
-export async function login(email: string, password: string) {
-  const user = await UserModel.findOne({ email }).select("+password");
+export async function login(emailOrUsername: string, password: string) {
+  const user = await UserModel.findOne({
+    $or: [{ email: emailOrUsername }, { username: emailOrUsername }],
+  }).select("+password");
 
   if (!user) {
     return {
@@ -185,12 +195,31 @@ export async function login(email: string, password: string) {
       error: "Email is not verified",
     };
   }
-
-  const token = jwt.sign({ userId: user._id.toString() }, env.jwtSecret, {
-    expiresIn: "15m",
+  const accessToken = generateAccessToken(user._id.toString(), user.roles);
+  const refreshToken = generateRefreshToken(user._id.toString(), user.roles);
+  const hashedRefreshToken = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+  const token = await RefreshTokenModel.create({
+    tokenHash: hashedRefreshToken,
+    user: user._id,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
-
-  return { success: true, token };
+ 
+  return {
+    success: true,
+    accessToken,
+    refreshToken,
+    user: {
+      id: user._id,
+      email: user.email,
+      username: user.username,
+      profile: user.profile,
+      isEmailVerified: user.isEmailVerified,
+      roles: user.roles,
+    },
+  };
 }
 
 export async function getProfile(userId: string) {
@@ -252,5 +281,66 @@ export async function updateProfile(
       profile: user.profile,
       isEmailVerified: user.isEmailVerified,
     },
+  };
+}
+export async function refresh(refreshToken: string) {
+  const hashedRefreshToken = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+
+  const token = await RefreshTokenModel.findOne({
+  tokenHash: hashedRefreshToken,
+}).populate("user");
+ 
+  if (!token) {
+    return {
+      success: false,
+      code: "INVALID_REFRESH_TOKEN",
+      error: "Invalid refresh token",
+    };
+  }
+
+  if (token.expiresAt.getTime() <= Date.now()) {
+    return {
+      success: false,
+      code: "EXPIRED_REFRESH_TOKEN",
+      error: "Refresh token expired",
+    };
+  }
+
+  if (token.revokedAt) {
+    return {
+      success: false,
+      code: "REVOKED_REFRESH_TOKEN",
+      error: "Refresh token revoked",
+    };
+  }
+
+  const user = token.user;
+
+  if (!user) {
+    return {
+      success: false,
+      code: "USER_NOT_FOUND",
+      error: "User not found",
+    };
+  }
+  
+  const accessToken = generateAccessToken(user._id.toString(), user.roles);
+  const newRefreshToken = generateRefreshToken(user._id.toString(), user.roles);
+  const newHashedRefreshToken = crypto
+    .createHash("sha256")
+    .update(newRefreshToken)
+    .digest("hex");
+
+  token.tokenHash = newHashedRefreshToken;
+  token.expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await token.save();
+
+  return {
+    success: true,
+    accessToken,
+    refreshToken: newRefreshToken,
   };
 }
