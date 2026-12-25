@@ -26,6 +26,11 @@ const userSchema = new Schema(
       minLength: 6,
       maxLength: 20,
     },
+    roles: {
+      type: [String],
+      enum: ["user", "admin"],
+      default: ["user"],
+    },
     profile: {
       firstName: {
         type: String,
