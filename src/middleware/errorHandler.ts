@@ -88,7 +88,7 @@ export function errorHandler(
   res.status(statusCode).json({
     success: false,
     error: message,
-    ...(process.env.NODE_ENV !== "production" &&
+    ...(process.env.NODE_ENV === "development" &&
       error instanceof Error && {
         stack: error.stack,
       }),

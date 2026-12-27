@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { env } from "./config";
+import { env } from "./config.js";
 
 export async function dataBaseConnect(): Promise<void> {
   const maxAttempts = process.env.NODE_ENV === "production" ? 5 : 1;

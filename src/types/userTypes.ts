@@ -1,26 +1,18 @@
-import { Types } from "mongoose";
-import { IUser } from "../models/User";
+export type Role = "user" | "admin";
 
-export interface userTypes {
+export interface UserProfile {
+  firstName: string;
+  lastName: string;
+  bio?: string;
+}
+
+// Тело запроса POST /register
+export interface RegisterData {
   email: string;
   password: string;
   username: string;
-  profile: { firstName: string; lastName: string; bio?: string };
+  profile: UserProfile;
 }
-export interface UpdateProfileData {
-  firstName?: string;
-  lastName?: string;
-  bio?: string;
-}
-export class HttpError extends Error {
-  constructor(
-    public statusCode: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "HttpError";
-  }
-}
-export type PopulatedUser = IUser & {
-  _id: Types.ObjectId;
-};
+
+// Тело PATCH /api/me и PATCH /api/admin/users/:id (поле profile)
+export type UpdateProfileData = Partial<UserProfile>;

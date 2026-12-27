@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import "dotenv/config";
-import { env } from "../config/config";
+import { env } from "../config/config.js";
 const transporter = nodemailer.createTransport({
   host: env.smtpHost,
   port: env.smtpPort,

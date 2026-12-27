@@ -1,22 +1,19 @@
-import { UserModel } from "../models/User";
-import RefreshTokenModel from "../models/RefreshToken";
+import { UserModel } from "../models/User.js";
+import RefreshTokenModel from "../models/RefreshToken.js";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import "dotenv/config";
-import { userTypes, UpdateProfileData, PopulatedUser } from "../types/userTypes";
+import type { RegisterData } from "../types/userTypes.js";
 import crypto from "node:crypto";
-import { sendVerificationEmail } from "../utils/emailService";
+import { sendVerificationEmail } from "../utils/emailService.js";
 import {
   generateVerificationToken,
   generateAccessToken,
   generateRefreshToken,
-} from "../utils/tokenUtils";
-import { env } from "../config/config";
-import type { IUser } from "../models/User";
-import type { IRefreshToken } from "../types/refreshTokenTypes";
+} from "../utils/tokenUtils.js";
+import type { IUser } from "../models/User.js";
+import { Types } from "mongoose";
 
-
-export async function register(userData: userTypes) {
+export async function register(userData: RegisterData) {
   const { email, password, username, profile } = userData;
 
   const isExistEmail = await UserModel.findOne({ email });
@@ -201,12 +198,12 @@ export async function login(emailOrUsername: string, password: string) {
     .createHash("sha256")
     .update(refreshToken)
     .digest("hex");
-  const token = await RefreshTokenModel.create({
+  await RefreshTokenModel.create({
     tokenHash: hashedRefreshToken,
     user: user._id,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
- 
+
   return {
     success: true,
     accessToken,
@@ -222,67 +219,6 @@ export async function login(emailOrUsername: string, password: string) {
   };
 }
 
-export async function getProfile(userId: string) {
-  const user = await UserModel.findById(userId);
-  if (!user) {
-    return {
-      success: false,
-      error: "User not exists",
-    };
-  }
-  return {
-    success: true,
-    data: {
-      id: user._id,
-      email: user.email,
-      username: user.username,
-      profile: user.profile,
-      isEmailVerified: user.isEmailVerified,
-    },
-  };
-}
-export async function updateProfile(
-  userId: string,
-  updateData: UpdateProfileData,
-) {
-  const user = await UserModel.findById(userId);
-  if (!user) {
-    return {
-      success: false,
-      error: "User not exists",
-    };
-  }
-  if (!user.profile) {
-    return {
-      success: false,
-      error: "User profile not found",
-    };
-  }
-  if (updateData.firstName !== undefined) {
-    user.profile.firstName = updateData.firstName;
-  }
-
-  if (updateData.lastName !== undefined) {
-    user.profile.lastName = updateData.lastName;
-  }
-
-  if (updateData.bio !== undefined) {
-    user.profile.bio = updateData.bio;
-  }
-
-  await user.save();
-
-  return {
-    success: true,
-    data: {
-      id: user._id,
-      email: user.email,
-      username: user.username,
-      profile: user.profile,
-      isEmailVerified: user.isEmailVerified,
-    },
-  };
-}
 export async function refresh(refreshToken: string) {
   const hashedRefreshToken = crypto
     .createHash("sha256")
@@ -290,9 +226,9 @@ export async function refresh(refreshToken: string) {
     .digest("hex");
 
   const token = await RefreshTokenModel.findOne({
-  tokenHash: hashedRefreshToken,
-}).populate("user");
- 
+    tokenHash: hashedRefreshToken,
+  }).populate<{ user: IUser & { _id: Types.ObjectId } }>("user");
+
   if (!token) {
     return {
       success: false,
@@ -326,7 +262,7 @@ export async function refresh(refreshToken: string) {
       error: "User not found",
     };
   }
-  
+
   const accessToken = generateAccessToken(user._id.toString(), user.roles);
   const newRefreshToken = generateRefreshToken(user._id.toString(), user.roles);
   const newHashedRefreshToken = crypto
@@ -343,4 +279,18 @@ export async function refresh(refreshToken: string) {
     accessToken,
     refreshToken: newRefreshToken,
   };
+}
+export async function logout(refreshToken: string) {
+  const hashedRefreshToken = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+
+  await RefreshTokenModel.updateOne(
+    {
+      tokenHash: hashedRefreshToken,
+      revokedAt: null,
+    },
+    { revokedAt: new Date() },
+  );
 }

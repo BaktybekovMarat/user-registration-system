@@ -1,6 +1,7 @@
+import type { Role } from "../types/userTypes.js";
 import crypto from "crypto";
 import "dotenv/config";
-import { env } from "../config/config";
+import { env } from "../config/config.js";
 import jwt from "jsonwebtoken";
 export function generateVerificationToken() {
   const createToken = crypto.randomBytes(32).toString("hex");
@@ -18,7 +19,10 @@ export function generateVerificationToken() {
     expiresDate,
   };
 }
-export function generateAccessToken(userId: string, roles: ("user" | "admin")[]) {
+export function generateAccessToken(
+  userId: string,
+  roles: Role[],
+) {
   const payload = {
     sub: userId,
     type: "access",
@@ -33,7 +37,10 @@ export function generateAccessToken(userId: string, roles: ("user" | "admin")[])
   return token;
 }
 
-export function generateRefreshToken(userId: string, roles: ("user" | "admin")[]) {
+export function generateRefreshToken(
+  userId: string,
+  roles: Role[],
+) {
   const payload = {
     sub: userId,
     type: "refresh",
@@ -41,7 +48,7 @@ export function generateRefreshToken(userId: string, roles: ("user" | "admin")[]
     jti: crypto.randomUUID(),
   };
 
-  const token = jwt.sign(payload, env.jwtSecret, {
+  const token = jwt.sign(payload, env.jwtRefreshSecret, {
     expiresIn: "7d",
   });
 

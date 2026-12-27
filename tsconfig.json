@@ -1,0 +1,16 @@
+{
+    "compilerOptions":{
+        "target": "es2022",
+        "module": "nodenext",
+        "moduleResolution": "NodeNext",
+        "rootDir": "./",
+        "outDir": "./dist",
+        "strict": true,
+        "noUnusedParameters": true,
+        "noUnusedLocals": true,
+        "noImplicitReturns": true,
+
+        "skipLibCheck": true,
+    },
+    "include": ["app.ts", "./src/**/*"],
+}

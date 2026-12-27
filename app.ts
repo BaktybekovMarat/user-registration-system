@@ -1,16 +1,18 @@
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-import { dataBaseConnect, isDBHealthy, closeDB } from "./src/config/dataBase";
+import { dataBaseConnect, isDBHealthy, closeDB } from "./src/config/dataBase.js";
 import mongoose from "mongoose";
 import type { Server } from "node:http";
 import { pathToFileURL } from "node:url";
 import express from "express";
 import "dotenv/config";
-import authRouter from "./src/routes/auth";
-import { errorHandler, notFoundHandler } from "./src/middleware/errorHandler";
-import { env } from "./src/config/config";
-import { UserModel } from "./src/models/User";
+import authRouter from "./src/routes/auth.js";
+import adminRouter from "./src/routes/admin.js";
+import meRouter from "./src/routes/me.js";
+import { errorHandler, notFoundHandler } from "./src/middleware/errorHandler.js";
+import { env } from "./src/config/config.js";
+import { UserModel } from "./src/models/User.js";
 const app = express();
 const PORT = env.port || 3001;
 app.use(helmet());
@@ -19,6 +21,8 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/me", meRouter);
 app.get("/", (_req, res) => {
   res.status(200).json({
     name: "User resgister system",

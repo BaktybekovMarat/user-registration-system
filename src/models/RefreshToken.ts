@@ -1,5 +1,5 @@
-import { Schema, model} from "mongoose";
-import type { IRefreshToken } from "../types/refreshTokenTypes";
+import { Schema, model } from "mongoose";
+import type { IRefreshToken } from "../types/refreshTokenTypes.js";
 
 const refreshTokenSchema = new Schema<IRefreshToken>(
   {
@@ -13,4 +13,4 @@ const refreshTokenSchema = new Schema<IRefreshToken>(
   },
 );
 
-export default model <IRefreshToken>("RefreshToken", refreshTokenSchema);
+export default model<IRefreshToken>("RefreshToken", refreshTokenSchema);

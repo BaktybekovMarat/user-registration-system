@@ -25,6 +25,7 @@ const userSchema = new Schema(
       trim: true,
       minLength: 6,
       maxLength: 20,
+      lowercase: true,
     },
     roles: {
       type: [String],

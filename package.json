@@ -12,7 +12,10 @@
     "dev": "tsx watch app.ts",
     "dev:client": "vite client",
     "build:client": "vite build client",
-    "test": "vitest run"
+    "build": "tsc",
+    "test": "vitest run",
+    "start": "node dist/app.js",
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
