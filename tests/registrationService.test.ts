@@ -66,6 +66,7 @@ describe("RegistrationService", () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain("already exists");
+    expect(result.error).toBe("EMAIL_ALREADY_EXISTS");
+    expect(result.message).toBe("Email already exists");
   });
 });

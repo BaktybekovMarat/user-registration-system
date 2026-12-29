@@ -6,7 +6,8 @@ export async function getProfile(userId: string) {
   if (!user) {
     return {
       success: false,
-      error: "User not exists",
+      error: "USER_NOT_FOUND",
+      message: "User not found",
     };
   }
   return {
@@ -28,13 +29,15 @@ export async function updateProfile(
   if (!updateUser) {
     return {
       success: false,
-      error: "User not exists",
+      error: "USER_NOT_FOUND",
+      message: "User not found",
     };
   }
   if (!updateUser.profile) {
     return {
       success: false,
-      error: "User profile not found",
+      error: "PROFILE_NOT_FOUND",
+      message: "User profile not found",
     };
   }
   if (
@@ -65,6 +68,29 @@ export async function updateProfile(
       username: updateUser.username,
       profile: updateUser.profile,
       isEmailVerified: updateUser.isEmailVerified,
+    },
+  };
+}
+export async function getPublicProfile(id: string) {
+  const user = await UserModel.findOne({
+    _id: id,
+    isActive: true,
+  }).select("username profile");
+
+  if (!user) {
+    return {
+      success: false,
+      error: "USER_NOT_FOUND",
+      message: "User not found",
+    };
+  }
+
+  return {
+    success: true,
+    data: {
+      id: user._id,
+      username: user.username,
+      profile: user.profile,
     },
   };
 }

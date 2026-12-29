@@ -21,12 +21,12 @@ export function generateVerificationToken() {
 }
 export function generateAccessToken(
   userId: string,
-  roles: Role[],
+  role: Role,
 ) {
   const payload = {
     sub: userId,
     type: "access",
-    roles,
+    role,
     jti: crypto.randomUUID(),
   };
 
@@ -39,12 +39,12 @@ export function generateAccessToken(
 
 export function generateRefreshToken(
   userId: string,
-  roles: Role[],
+  role: Role,
 ) {
   const payload = {
     sub: userId,
     type: "refresh",
-    roles,
+    role,
     jti: crypto.randomUUID(),
   };
 

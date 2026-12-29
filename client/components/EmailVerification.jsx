@@ -31,8 +31,8 @@ export default function EmailVerification() {
           setVerification({
             status: "error",
             message:
-              typeof result?.error === "string"
-                ? result.error
+              typeof result?.message === "string"
+                ? result.message
                 : "Unable to verify email. The server returned an unexpected response.",
           });
           return;

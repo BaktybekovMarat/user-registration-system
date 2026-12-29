@@ -4,7 +4,8 @@ export const registrationLimiter = rateLimit({
   max: 5,
   message: {
     success: false,
-    error: "Too many registration attempts",
+    error: "TOO_MANY_REQUESTS",
+    message: "Too many registration attempts",
   },
   standardHeaders: true,
   legacyHeaders: false,
@@ -14,7 +15,8 @@ export const loginLimiter = rateLimit({
   max: 5,
   message: {
     success: false,
-    error: "Too many login attempts, please try again later",
+    error: "TOO_MANY_REQUESTS",
+    message: "Too many login attempts, please try again later",
   },
   standardHeaders: true,
   legacyHeaders: false,

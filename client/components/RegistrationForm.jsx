@@ -39,7 +39,7 @@ export default function RegistrationForm() {
        
         const serverMessage = Array.isArray(result?.errors)
           ? result.errors.join(", ")
-          : result?.error;
+          : result?.message;
 
         setError("root.server", {
           type: "server",

@@ -27,10 +27,10 @@ const userSchema = new Schema(
       maxLength: 20,
       lowercase: true,
     },
-    roles: {
-      type: [String],
+    role: {
+      type: String,
       enum: ["user", "admin"],
-      default: ["user"],
+      default: "user",
     },
     profile: {
       firstName: {
@@ -70,6 +70,10 @@ const userSchema = new Schema(
 
     lockUntil: {
       type: Date,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   {

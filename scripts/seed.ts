@@ -2,17 +2,19 @@ import { dataBaseConnect, closeDB } from "../src/config/dataBase.js";
 import { UserModel } from "../src/models/User.js";
 import type { Role } from "../src/types/userTypes.js";
 
-const PASSWORD = "Password123!";
+const USER_PASSWORD = "Password123!";
+const ADMIN_PASSWORD = "Admin123!";
 
 const users: {
   email: string;
   username: string;
-  roles: Role[];
+  role: Role;
+  password: string;
   firstName: string;
   lastName: string;
 }[] = [
-  { email: "user@example.com", username: "normaluser", roles: ["user"], firstName: "Normal", lastName: "User" },
-  { email: "admin@example.com", username: "adminuser", roles: ["admin"], firstName: "Admin", lastName: "User" },
+  { email: "user@example.com", username: "normaluser", role: "user", password: USER_PASSWORD, firstName: "Normal", lastName: "User" },
+  { email: "admin@example.com", username: "adminuser", role: "admin", password: ADMIN_PASSWORD, firstName: "Admin", lastName: "User" },
 ];
 
 async function seed(): Promise<void> {
@@ -33,12 +35,12 @@ async function seed(): Promise<void> {
       await UserModel.create({
         email: u.email,
         username: u.username,
-        password: PASSWORD,
-        roles: u.roles,
+        password: u.password,
+        role: u.role,
         profile: { firstName: u.firstName, lastName: u.lastName },
         isEmailVerified: true,
       });
-      console.log(`created ${u.email} (${u.roles.join(", ")})`);
+      console.log(`created ${u.email} (${u.role})`);
     }
   } finally {
     await closeDB();

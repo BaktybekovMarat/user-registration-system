@@ -19,7 +19,11 @@ export function errorHandler(
     error.type === "entity.parse.failed"
   ) {
     console.error({ name: error.name, type: error.type });
-    res.status(400).json({ success: false, error: "Invalid JSON body" });
+    res.status(400).json({
+      success: false,
+      error: "INVALID_JSON",
+      message: "Invalid JSON body",
+    });
     return;
   }
 
@@ -38,7 +42,8 @@ export function errorHandler(
 
     res.status(400).json({
       success: false,
-      error: "Validation failed",
+      error: "VALIDATION_ERROR",
+      message: "Validation failed",
       details,
     });
 
@@ -50,7 +55,8 @@ export function errorHandler(
   if (error instanceof CastError) {
     res.status(400).json({
       success: false,
-      error: "Invalid field value",
+      error: "INVALID_FIELD_VALUE",
+      message: "Invalid field value",
       details: [
         {
           field: error.path,
@@ -87,7 +93,8 @@ export function errorHandler(
   }
   res.status(statusCode).json({
     success: false,
-    error: message,
+    error: statusCode >= 500 ? "INTERNAL_SERVER_ERROR" : "REQUEST_ERROR",
+    message,
     ...(process.env.NODE_ENV === "development" &&
       error instanceof Error && {
         stack: error.stack,
@@ -98,7 +105,7 @@ export function errorHandler(
 export function notFoundHandler(req: Request, res: Response) {
   res.status(404).json({
     success: false,
-    error: "Not Found",
+    error: "NOT_FOUND",
     message: `Route ${req.method} ${req.originalUrl} not found`,
   });
 }

@@ -5,7 +5,9 @@ declare global {
     interface Request {
       user?: {
         id: string;
-        roles: Role[];
+        role: Role;
+        email: string;
+        isEmailVerified: boolean;
       };
     }
   }

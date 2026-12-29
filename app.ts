@@ -9,7 +9,8 @@ import express from "express";
 import "dotenv/config";
 import authRouter from "./src/routes/auth.js";
 import adminRouter from "./src/routes/admin.js";
-import meRouter from "./src/routes/me.js";
+import profileRouter from "./src/routes/profile.js";
+import todoRouter from "./src/routes/protectedTodos.js";
 import { errorHandler, notFoundHandler } from "./src/middleware/errorHandler.js";
 import { env } from "./src/config/config.js";
 import { UserModel } from "./src/models/User.js";
@@ -22,7 +23,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
-app.use("/api/me", meRouter);
+app.use("/api/profile", profileRouter);
+app.use("/api/protected/todos", todoRouter)
 app.get("/", (_req, res) => {
   res.status(200).json({
     name: "User resgister system",
@@ -36,7 +38,13 @@ app.get("/", (_req, res) => {
 app.get("/DBhealth", (_req, res) => {
   const isDBhealthy = isDBHealthy();
   if (!isDBhealthy) {
-    res.status(503).json({ status: "error", dataBase: "disconnected" });
+    res.status(503).json({
+      success: false,
+      error: "DATABASE_UNAVAILABLE",
+      message: "Database is disconnected",
+      status: "error",
+      dataBase: "disconnected",
+    });
     return;
   }
   res.status(200).json({ status: true, dataBase: "connected" });
